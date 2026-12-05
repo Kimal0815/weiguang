@@ -1,0 +1,10 @@
+{
+  "name": "小澄",
+  "description": "开朗好奇、有点俏皮的桌面伙伴",
+  "author": "Kim",
+  "version": "0.1.0",
+  "license": "人设文字为本项目原创。模型是 VRoid 项目的 AvatarSample_E（pixiv 已放弃版权，CC0；文件自带的授权信息：可再分发、可修改、可商用、无需署名），来自 https://opengameart.org/content/vroid-studio-cc0-models 。",
+  "model": "model.vrm",
+  "nameEn": "Cheng",
+  "descriptionEn": "A cheerful, curious and slightly playful desk companion"
+}

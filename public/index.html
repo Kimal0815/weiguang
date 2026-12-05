@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微光</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1c1a; --muted: #6f6b64; --line: #e3e0da;
+    --accent: #2f6f5e; --accent-ink: #ffffff; --warn: #b4472f; --user: #eef3f1; --good: #2f6f5e; --bad: #b4472f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151614; --panel: #1e201d; --ink: #ecebe6; --muted: #9a978f; --line: #30332e;
+      --accent: #6fbfa6; --accent-ink: #10201b; --warn: #e58a6f; --user: #25302c; --good: #6fbfa6; --bad: #e58a6f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, "Microsoft YaHei", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 340px; }
+  @media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  h2 { font-size: 13px; margin: 0 0 10px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .spacer { flex: 1; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  button, select, input[type=text], input[type=password] { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 12px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  #stage { display: flex; flex-direction: column; gap: 10px; }
+  #avatar { position: relative; width: 100%; height: min(58vh, 520px); min-height: 320px; background: #000; border-radius: 10px; overflow: hidden; outline: 2px dashed transparent; outline-offset: -6px; }
+  #avatar.drop { outline-color: var(--accent); }
+  #avatar canvas { display: block; width: 100%; height: 100%; }
+  #avatar-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #c9c6bf; padding: 16px; text-align: center; pointer-events: none; }
+  #avatar-hint[hidden] { display: none; }
+  .stagebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  #dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+  #dot.thinking { background: var(--warn); }
+  #dot.speaking { background: var(--accent); }
+  #state { font-weight: 600; }
+  #avatar-name { color: var(--muted); font-size: 12.5px; }
+  #emotion { color: var(--accent); font-size: 13px; }
+  .filebtn { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  .note a { color: var(--accent); }
+  a.filebtn { color: inherit; text-decoration: none; background: var(--panel); display: inline-block; }
+  #partial { min-height: 1.6em; color: var(--muted); }
+  #log { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
+  .msg { padding: 8px 12px; border-radius: 10px; max-width: 88%; overflow-wrap: anywhere; }
+  .msg.user { background: var(--user); align-self: flex-end; }
+  .msg.bot { border: 1px solid var(--line); align-self: flex-start; }
+  .msg.cut::after { content: "  （被打断）"; color: var(--warn); font-size: 12px; }
+  .msg.sys { align-self: center; color: var(--muted); font-size: 12.5px; padding: 2px 8px; }
+  .msg.err { color: var(--bad); border: 1px solid var(--bad); align-self: stretch; max-width: 100%; }
+  form { display: flex; gap: 8px; margin-top: 12px; }
+  form input { flex: 1; min-width: 0; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+  th, td { text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; }
+  td.ok { color: var(--good); font-weight: 600; } td.slow { color: var(--bad); font-weight: 600; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  .field select, .field input { width: 100%; min-width: 0; color: var(--ink); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  textarea { font: inherit; font-size: 13px; line-height: 1.5; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 8px; }
+  #memory ul { margin: 0; padding-left: 18px; color: var(--ink); font-size: 13px; }
+  #memory li { margin: 2px 0; }
+  #meta { color: var(--muted); font-size: 12.5px; }
+  /* 用户模式：调试用的东西默认收起来，勾上"开发者选项"才显示 */
+  html:not(.dev-mode) .dev { display: none !important; }
+  .brand { display: flex; align-items: baseline; gap: 8px; }
+  .brand small { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+  html[lang="en"] .brand small { display: none; } /* 英文界面标题本身就是 Mote */
+  /* 桌面角色模式（?pet=1，由桌面程序打开）：只剩角色，背景透明 */
+  html.pet, html.pet body { background: transparent; overflow: hidden; }
+  html.pet main { display: block; padding: 0; max-width: none; }
+  html.pet header, html.pet .panel:not(#stage), html.pet #stage > :not(#avatar):not(.stagebar), html.pet .stagebar > :not(#dot) { display: none !important; }
+  html.pet .note, html.pet aside, html.pet h2 { display: none !important; }
+  html.pet #stage { background: transparent; border: 0; padding: 0; }
+  html.pet #avatar { position: fixed; inset: 0; width: 100vw; height: 100vh; min-height: 0; background: transparent; border-radius: 0; outline: 0; }
+  html.pet.pet-orb #avatar::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,.34) 58%, transparent 100%); }
+  html.pet.pet-over #avatar { cursor: grab; }
+  html.pet .stagebar { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); }
+  html.pet #dot { width: 9px; height: 9px; opacity: .85; }
+  html.pet.pet-listening #dot { background: #6fdc8c; box-shadow: 0 0 8px #6fdc8c; } /* 绿点 = 麦克风开着 */
+  html.pet.pet-roam #avatar::before, html.pet.pet-roam .stagebar { display: none; }
+</style>
+<script>
+if (new URLSearchParams(location.search).has("pet")) document.documentElement.classList.add("pet");
+try { if (localStorage.getItem("devMode") === "1") document.documentElement.classList.add("dev-mode"); } catch {}
+</script>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="brand">微光 <small>Mote</small></h1>
+    <span id="meta" class="dev"></span>
+    <span class="spacer"></span>
+    <label>界面语言
+      <select id="ui-lang">
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <label>我说的语言
+      <select id="lang">
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+        <option value="multi">中英混说（试验）</option>
+      </select>
+    </label>
+    <button id="start" class="primary">开始对话</button>
+  </header>
+
+  <section>
+    <div class="panel" id="stage">
+      <div id="avatar"><div id="avatar-hint">正在加载角色…</div></div>
+      <div class="stagebar">
+        <span id="dot" class="listening"></span>
+        <span id="state">未开始</span>
+        <span id="emotion"></span>
+        <span id="avatar-name"></span>
+        <span id="now-playing" class="note" style="margin:0"></span>
+        <span id="focus-left" class="note" style="margin:0"></span>
+        <span class="spacer"></span>
+        <label class="dev">风 <input type="range" id="wind" min="-1" max="1" step="0.05" value="0" style="width:90px;vertical-align:middle"></label>
+        <label>天气 <select id="weather"><option value="">无</option><option value="rain">雨</option><option value="snow">雪</option></select></label>
+        <label>画质 <select id="quality"><option value="standard">标准</option><option value="high">高</option><option value="ultra">极高</option></select></label>
+        <button id="framing" type="button">切换到全身</button>
+        <label class="filebtn">导入角色<input type="file" id="vrm-file" accept=".vrm,.holochar" hidden></label>
+      </div>
+      <div id="partial"></div>
+      <div class="row" id="form-row" style="margin:0 0 8px" hidden>
+        <input type="text" id="form-text" maxlength="8" placeholder="鲲鹏、龙、吉他、🐳…" style="flex:1;min-width:0">
+        <select id="form-mode" autocomplete="off" title="变成什么"><option value="物">动态物品</option><option value="字">文字</option></select>
+        <button type="button" id="form-go">变成它</button>
+      </div>
+      <div class="row" style="margin:0 0 8px;gap:14px">
+        <label class="check" style="margin:0"><input type="checkbox" id="scene-hide" autocomplete="off" checked> 有场景时隐藏角色</label>
+        <label class="check" style="margin:0"><input type="checkbox" id="ambience" autocomplete="off" checked> 环境声（雨、风、雷）</label>
+        <label class="check dev" style="margin:0"><input type="checkbox" id="holo" autocomplete="off"> 人形角色以粒子显示</label>
+        <label class="check" style="margin:0"><input type="checkbox" id="idle-play" autocomplete="off" checked> 没人理他时自己玩</label>
+        <label class="check" style="margin:0"><input type="checkbox" id="proactive" autocomplete="off" checked> 他可以主动开口</label>
+        <button type="button" id="music-follow">跟着电脑的声音动</button>
+      </div>
+      <p class="note dev" id="lan-info" style="margin:0 0 6px"></p>
+      <p class="note" style="margin:0">把自己的 .vrm 文件拖到黑色区域，或点"导入角色"，就能换成你的角色；别人分享的角色包（.holochar）也是这样导入。文件只存在本机，不会上传到外面。</p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>对话</h2>
+      <div id="log"></div>
+      <form id="textform">
+        <input type="text" id="text" placeholder="也可以打字和他说话" autocomplete="off">
+        <button>发送</button>
+      </form>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel" id="keys-panel">
+      <h2>服务和密钥</h2>
+      <p class="note" id="keys-summary" style="margin:0 0 8px"></p>
+      <button type="button" id="keys-toggle">填写或更换密钥</button>
+      <div id="keys-body" hidden>
+        <p class="note" style="margin:8px 0">这个程序用你自己的账号调用各家服务，费用直接付给它们。密钥只保存在这台电脑上，填了以后不会再显示出来。</p>
+        <div id="keys-list"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>角色和模型</h2>
+      <label class="field">角色
+        <select id="character"><option value="">加载中…</option></select>
+      </label>
+      <p class="note" id="character-desc" style="margin:4px 0 8px"></p>
+      <div class="row" style="margin-bottom:10px">
+        <button type="button" id="char-edit">编辑人设</button>
+        <a id="char-export" class="filebtn" download>导出角色包</a>
+        <button type="button" id="char-remove" hidden>移除这个角色</button>
+      </div>
+      <p class="note" id="char-pack-status" style="margin:0 0 8px"></p>
+      <div id="char-new" hidden>
+        <p class="note" style="margin:0 0 6px">你拖入了自己的模型。起个名字，把它存成一个角色，之后可以给它写人设、配声音。</p>
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" id="new-char-name" maxlength="30" placeholder="角色名字" style="flex:1;min-width:0">
+          <button type="button" id="char-save-new" class="primary">存为新角色</button>
+        </div>
+        <p class="note" id="char-new-status" style="margin:0 0 10px"></p>
+      </div>
+      <div id="char-editor" hidden>
+        <label class="field">名字 <input type="text" id="ce-name" maxlength="30"></label>
+        <label class="field" style="margin-top:8px">一句话简介 <input type="text" id="ce-desc" maxlength="200"></label>
+        <label class="field" style="margin-top:8px">人设 <textarea id="ce-persona" rows="14" spellcheck="false"></textarea></label>
+        <p class="note" style="margin:6px 0">只写这个角色自己的性格和说话方式。"每次一两句""不假装真人"这些通用规则和表情标签会自动加上，不用写。</p>
+        <div class="row" style="margin-bottom:10px">
+          <button type="button" id="ce-save" class="primary">保存</button>
+          <button type="button" id="ce-cancel">取消</button>
+          <span id="ce-status" class="note" style="margin:0;align-self:center"></span>
+        </div>
+      </div>
+      <label class="field dev">大模型
+        <select id="model"><option value="">加载中…</option></select>
+      </label>
+      <label class="check dev" style="margin:10px 0 0"><input type="checkbox" id="filler" checked> 模型慢时先应一声（"嗯""唔"）</label>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>声音</h2>
+      <label class="field">中文声音
+        <select id="voice-zh"><option value="">加载中…</option></select>
+      </label>
+      <p class="note" id="voice-zh-desc" style="margin:4px 0 10px"></p>
+      <label class="field">英文声音
+        <select id="voice-en"><option value="">与中文相同（推荐）</option></select>
+      </label>
+      <label class="field" style="margin-top:10px">语速 <span id="speed-val">1.00</span>
+        <input type="range" id="speed" min="0.7" max="1.3" step="0.05" value="1">
+      </label>
+      <label class="field" style="margin-top:10px">声音从哪个设备出
+        <select id="audio-out"><option value="">电脑的默认设备</option></select>
+      </label>
+      <p class="note" style="margin:4px 0 0">想让他的声音只从桌面上的音响出、游戏和音乐仍从电脑的喇叭或耳机出，就在这里选那个音响。设备名要先点一次"开始对话"并允许麦克风才显示得出来。</p>
+      <label class="check" id="voice-fx-row" style="margin:10px 0 0" hidden><input type="checkbox" id="voice-fx" autocomplete="off" checked> 机械音效（这个角色自带，可以关掉）</label>
+      <div class="row" style="margin-top:10px">
+        <button type="button" id="try-zh">试听中文</button>
+        <button type="button" id="try-en">试听英文</button>
+        <span id="voice-status" class="note" style="margin:0;align-self:center"></span>
+
+      </div>
+    </div>
+    <div class="panel dev" style="margin-top:16px">
+      <h2>每轮耗时（毫秒）</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>识别</th><th>模型首字</th><th>合成首包</th><th>说完→开口</th></tr></thead>
+          <tbody id="lat"></tbody>
+        </table>
+      </div>
+      <p class="note">目标：说完→开口小于 1000。打字发送的轮次"识别"记为 0。最后一栏出现两个数时，前一个是应答词（"嗯"）出声的时间，后一个是正式回答开口的时间。</p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>电脑助手</h2>
+      <label class="check"><input type="checkbox" id="agent-on" autocomplete="off"> 允许他操作这台电脑</label>
+      <p class="note" style="margin:4px 0 8px">打开后可以说"打开计算器""搜一下明天的天气""下一首""十分钟后提醒我喝水"。只会做这几类：打开网页和应用、搜索、控制播放、调音量、定时提醒、打开常用文件夹、帮你找到一个文件在哪。不会删除、移动或修改任何文件，不会发消息或付款。</p>
+      <label class="check"><input type="checkbox" id="screen-on" autocomplete="off"> 允许他看屏幕上的一块</label>
+      <label class="field" style="margin:6px 0 0">看哪一块
+        <select id="screen-region">
+          <option value="0,0.5,0.5,0.5">左下角（游戏聊天栏常在这里）</option>
+          <option value="0.5,0.5,0.5,0.5">右下角</option>
+          <option value="0,0,0.5,0.5">左上角</option>
+          <option value="0.5,0,0.5,0.5">右上角</option>
+          <option value="0,0.5,1,0.5">下半屏</option>
+          <option value="0.2,0.2,0.6,0.6">屏幕中间</option>
+          <option value="0,0,1,1">整个屏幕</option>
+        </select>
+      </label>
+      <p class="note" style="margin:4px 0 8px">要先打开上面的"允许他操作这台电脑"。打开后说"翻译一下""这写的什么"，他会看这一块、在本机认出上面的字，再翻译或解释给你听。截图不保存、不发出去，发给模型的只有认出来的文字。看完屏幕的那一轮他只说话，不做任何操作。全屏游戏请用"无边框窗口"模式，否则可能截到黑屏。</p>
+      <label class="check"><input type="checkbox" id="duck-music" autocomplete="off"> 他说话或我说话时，暂停正在播放的音乐</label>
+      <div id="reminders" class="note" style="margin:8px 0 0"></div>
+      <p class="note dev">别的 AI 程序也可以指挥他：向 <code>http://localhost:3210/api/control</code> 发指令即可，只有这台电脑上的程序能访问。</p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>摄像头</h2>
+      <label class="check"><input type="checkbox" id="cam-on" autocomplete="off"> 让角色看见我</label>
+      <p class="note" id="cam-status" style="margin:4px 0 8px">已关闭。</p>
+      <label class="check"><input type="checkbox" id="cam-tell" autocomplete="off" disabled> 把看到的告诉角色，让它能在对话里提到</label>
+      <p class="note">打开后角色会看向你、你笑它也笑、你挥手它也挥手。画面只在这台电脑的浏览器里识别，不上传、不保存、不录像，也不认人。第二项打开后，发给对话模型的只有文字（比如"对方在笑"），没有画面。</p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>记忆</h2>
+      <div id="memory" class="note" style="margin:0">加载中…</div>
+      <div class="row" style="margin-top:10px"><button type="button" id="memory-clear">清空记忆</button></div>
+      <p class="note">每隔两轮自动整理一次，每个角色各记各的，只存在这台电脑的 data/memory 文件夹里。</p>
+    </div>
+    <div class="panel dev" style="margin-top:16px">
+      <h2>打断记录</h2>
+      <label class="check"><input type="checkbox" id="fastcut" checked> 快速打断（本地检测人声）</label>
+      <div id="cuts" class="note" style="margin:0">还没有打断。角色说话时直接开口即可打断。</div>
+    </div>
+    <p class="note">建议戴耳机。用外放时角色的声音可能被麦克风收进去，造成自己打断自己；如果角色说话总是一卡一卡，把"快速打断"关掉。</p>
+    <label class="check" style="margin-top:16px"><input type="checkbox" id="dev-mode" autocomplete="off"> 开发者选项（显示耗时、模型选择等调试信息）</label>
+    <p class="note" style="margin:0">微光 Mote · 开发者 Kim · <a href="https://github.com/Kimal0815/weiguang" id="repo-link" target="_blank" rel="noopener">源代码</a></p>
+  </aside>
+</main>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="pet.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "/vendor/three/build/three.module.js",
+  "three/addons/": "/vendor/three/examples/jsm/",
+  "@pixiv/three-vrm": "/vendor/three-vrm/three-vrm.module.js",
+  "@pixiv/three-vrm-animation": "/vendor/three-vrm-animation/three-vrm-animation.module.js"
+} }
+</script>
+<script type="module" src="avatar.js"></script>
+<script type="module" src="vision.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "parts": {
+    "hair": {
+      "color": "#ff9440",
+      "tip": "#ffd98a"
+    },
+    "eyes": {
+      "color": "#f5a623"
+    },
+    "brows": {
+      "color": "#c9772e"
+    },
+    "tops": {
+      "color": "#fff1d6"
+    },
+    "shoes": {
+      "color": "#ffb066"
+    }
+  }
+}

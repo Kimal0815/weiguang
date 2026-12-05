@@ -1,0 +1,101 @@
+# 微光 Mote
+
+**A calm cloud of light that lives on your desktop, talks with you, and turns into anything you name.**
+**一团住在你桌面上的光：能和你说话，你说什么它就变成什么。**
+
+[English](#english) · [中文](#中文)
+
+> Status: early alpha. Built and tested by one developer; expect rough edges.
+> 状态：早期测试版，由一个人开发和测试，会有不完善的地方。
+
+---
+
+## English
+
+### What it does
+
+- **Voice conversation** with interruption: speak over it and it stops to listen. Remembers what you talked about last time.
+- **Mote**, the default character: tens of thousands of particles that gather and scatter as it listens, thinks and speaks. Say "turn into a dragon" or "a guitar" and the particles build a 3D version of it. Ask for the Kun and a giant fish swims across your whole desktop.
+- **Desktop character**: a transparent, draggable window that floats above other windows. Clicks pass through everywhere except the character.
+- **Bring your own character**: import any VRM model with expressions and hair/cloth physics, write its personality, and share it as a single `.holochar` file.
+- **Computer assistant** (off by default): open websites, apps and folders, search, control music and volume, timers and reminders. It cannot delete, move, rename or change files.
+- **Screen translation** (off by default): read a corner of the screen, such as a game chat box, and translate new foreign-language lines aloud.
+- **Bring your own keys**: choose Claude, DeepSeek, or a local model (Ollama, LM Studio). No subscription; you pay the services directly, and keys stay on your computer.
+- Chinese and English interface and conversation.
+
+### Requirements
+
+- Windows 10 or 11 (the assistant and screen features are Windows-only; the conversation also runs elsewhere).
+- [Node.js](https://nodejs.org/) 22 or later.
+- At least one chat model: an Anthropic or DeepSeek API key, or a local OpenAI-compatible model. Optional: Deepgram (speech recognition) and Cartesia (voice) keys for the best quality; without them the browser's built-in recognition and system voices are used.
+
+### Run it
+
+```bash
+npm install
+npm start          # then open http://localhost:3210 and enter your keys
+npm run pet        # the floating desktop character
+```
+
+On Windows you can also double-click `start-weiguang.cmd` for the desktop character.
+
+### Privacy
+
+Camera and screen reading are off until you turn them on, and run on your computer. Keys, memory and reminders are stored only in the local `data/` folder. Conversation text is sent to the model and voice services you choose.
+
+### License
+
+Source-available under the **Business Source License 1.1** (see [`LICENSE`](LICENSE)):
+
+- Free for anyone to read, modify and use for non-production purposes.
+- Free for production and commercial use by individuals and by organizations with less than **US$1,000,000** in combined revenue and funding over the last 12 months, **as long as every public use credits "Based on Weiguang (Mote) by Kim" with a link to this repository (https://github.com/Kimal0815/weiguang)**.
+- Larger organizations need a commercial license. Open an issue to ask.
+- Each version becomes **Apache-2.0** four years after release (this version: 2030-12-04).
+
+This is not an OSI-approved open-source license. Third-party components keep their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Contributions: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+
+## 中文
+
+### 能做什么
+
+- **语音对话**，可以随时插话打断；记得你们上次聊到哪。
+- **默认角色微光**：几万个粒子，听、想、说时聚散变化。说"变成一条龙""变成吉他"，粒子会拼出它的立体样子；说"变成鲲"，一条巨鱼会游过你的整个桌面。
+- **桌面角色**：透明、可拖动、浮在其他窗口上面；角色以外的地方点击会穿过去。
+- **导入自己的角色**：任何 VRM 模型都能导入，带表情和头发衣服的物理；可以写人设，打包成一个 `.holochar` 文件分享。
+- **电脑助手**（默认关闭）：打开网页、应用和文件夹，搜索，控制音乐和音量，定时和提醒。不能删除、移动、改名或修改任何文件。
+- **读屏翻译**（默认关闭）：盯着屏幕的一角（比如游戏聊天栏），有新的外语就翻译并念出来。
+- **自己选模型、自己填密钥**：Claude、DeepSeek，或本地模型（Ollama、LM Studio）。不订阅，费用直接付给各家服务，密钥只存在你的电脑上。
+- 中英文界面和对话。
+
+### 需要什么
+
+- Windows 10 或 11（电脑助手和读屏只支持 Windows；对话在其他系统上也能跑）。
+- [Node.js](https://nodejs.org/) 22 或更新。
+- 至少一个对话模型：Anthropic 或 DeepSeek 的密钥，或本地的 OpenAI 兼容模型。可选：Deepgram（语音识别）和 Cartesia（声音）的密钥，音质最好；不填时用浏览器自带的识别和系统声音。
+
+### 运行
+
+```bash
+npm install
+npm start          # 然后打开 http://localhost:3210 填写密钥
+npm run pet        # 桌面上的悬浮角色
+```
+
+在 Windows 上也可以双击 `start-weiguang.cmd` 打开桌面角色。
+
+### 隐私
+
+摄像头和读屏在你打开之前都是关的，只在你的电脑上处理。密钥、记忆和提醒只存在本机的 `data/` 文件夹里。对话文字会发给你选的模型和语音服务。
+
+### 协议
+
+源代码公开，使用 **Business Source License 1.1**（见 [`LICENSE`](LICENSE)）：
+
+- 任何人都可以免费阅读、修改，并用于非生产用途。
+- 个人，以及最近 12 个月收入加融资合计低于 **100 万美元**的团队，可以免费用于生产和商业用途，**前提是每一处公开使用都注明"Based on Weiguang (Mote) by Kim"并附上本仓库链接（https://github.com/Kimal0815/weiguang）**。
+- 超过这个规模需要购买商用授权，请开 issue 联系。
+- 每个版本发布四年后自动转为 **Apache-2.0**（这个版本：2030-12-04）。
+
+这不是 OSI 认可的开源协议。第三方组件保留各自的协议，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。参与贡献见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。

@@ -1,0 +1,4 @@
+{
+  "strength": { "happy": 0.35, "sad": 0.5, "angry": 0.6, "surprised": 0.5, "relaxed": 0.4 },
+  "idleSmile": 0
+}

@@ -1,0 +1,10 @@
+{
+  "name": "岚",
+  "description": "话少、冷静、偶尔毒舌的桌面伙伴（用来演示切换角色）",
+  "author": "Kim",
+  "version": "0.1.0",
+  "license": "人设文字为本项目原创。模型是 VRoid 项目的 AvatarSample_D（pixiv 已放弃版权，CC0；文件自带的授权信息：可再分发、可修改、可商用、无需署名），来自 https://opengameart.org/content/vroid-studio-cc0-models 。",
+  "model": "model.vrm",
+  "nameEn": "Lan",
+  "descriptionEn": "Quiet, calm and occasionally sharp-tongued (included to demo switching characters)"
+}

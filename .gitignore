@@ -1,0 +1,12 @@
+.env
+node_modules/
+dist/
+data/
+logs/
+backup/
+.cache/
+
+# not published
+CLAUDE.md
+HANDOFF.md
+reports/

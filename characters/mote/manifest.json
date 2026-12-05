@@ -1,0 +1,11 @@
+{
+  "name": "微光",
+  "nameEn": "Mote",
+  "description": "一团会聚会散的光点。冷静、睿智，能化成任何东西的形状。",
+  "descriptionEn": "A cluster of light that gathers and scatters. Calm and wise; it can take the shape of anything.",
+  "author": "Kim",
+  "version": "0.1.0",
+  "default": true,
+  "model": "particles",
+  "license": "本项目原创。粒子效果是程序生成的，不含任何第三方模型。"
+}
