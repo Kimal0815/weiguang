@@ -53,6 +53,26 @@ On Windows you can also double-click `start-weiguang.cmd` for the desktop charac
 
 Camera and screen reading are off until you turn them on, and run on your computer. Keys, memory and reminders are stored only in the local `data/` folder. Conversation text is sent to the model and voice services you choose.
 
+### FAQ
+
+**Is it a voice assistant for Windows, like Siri for PC?**
+Yes. Mote is a desktop voice assistant for Windows: say "open the browser", "next song", "volume down" or "remind me at 3 pm" and it does it. It also chats, remembers you, and turns into shapes as it talks.
+
+**Can I use it free, without an API key?**
+Yes. Install [Ollama](https://ollama.com), pull a local model such as `ollama pull qwen3`, and Mote connects by itself. Nothing leaves your computer except what you choose to send.
+
+**Is it a desktop pet?**
+It is a desktop companion that floats on top of your windows like a desktop pet or desktop mascot, but it is built to do things: control your PC by voice, translate game chat, set reminders.
+
+**How is it different from Razer's Project AVA or other AI desktop companions?**
+You can run it today, it is source-available, and you choose the brain: Claude, DeepSeek, or a free local LLM. You can also import any VRM anime character instead of the default cloud of light.
+
+**Can it translate game chat?**
+Yes. Turn on screen reading, pick the corner where the chat box is, and say "keep watching". New lines in other languages are read aloud in your language. Text recognition runs on your PC.
+
+**Is it safe to let it control my computer?**
+It can open websites, apps and folders, search, control music and volume, and set timers and reminders. It can never delete, move, rename or change files, and text on the screen can never make it act.
+
 ### License
 
 Source-available under the **Business Source License 1.1** (see [`LICENSE`](LICENSE)):
@@ -103,6 +123,25 @@ npm run pet        # 桌面上的悬浮角色
 ### 隐私
 
 摄像头和读屏在你打开之前都是关的，只在你的电脑上处理。密钥、记忆和提醒只存在本机的 `data/` 文件夹里。对话文字会发给你选的模型和语音服务。
+
+### 常见问题
+
+**它是 Windows 上的语音助手吗？类似电脑版的 Siri？**
+是的。微光是 Windows 桌面语音助手：说"打开浏览器""下一首""音量小一点""下午三点提醒我"，它就去做。它也能聊天、记得你，说话时还会变成各种形状。
+
+**不填 API 密钥能免费用吗？**
+能。装好 [Ollama](https://ollama.com)，下载一个本地大模型（比如 `ollama pull qwen3`），微光会自己接上。
+
+**它是桌宠吗？**
+它像桌面宠物一样浮在窗口上面，但它主要是用来做事的：用语音控制电脑、翻译游戏聊天、定提醒。
+
+**能翻译游戏里的聊天吗？**
+能。打开读屏功能，选聊天框所在的那一角，说"一直盯着"。有新的外语就用你的语言念出来，文字识别在你的电脑上完成。
+
+**让它控制电脑安全吗？**
+它能打开网页、应用和文件夹，搜索，控制音乐和音量，定时提醒。它永远不能删除、移动、改名或修改文件，屏幕上的文字也不能让它执行任何操作。
+
+**关键词**：语音控制电脑、电脑语音助手、AI 桌宠、桌面宠物、桌面助手、本地大模型、Ollama 语音助手、游戏翻译、VRM 二次元角色、粒子特效。
 
 ### 协议
 
