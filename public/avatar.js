@@ -97,7 +97,7 @@ function setRoam(geom) {
     const cx = (roam.fullW / 2 - (roam.x + roam.w / 2)) * perPx, cy = ORB_CENTER_Y - (roam.fullH / 2 - (roam.y + roam.h / 2)) * perPx;
     const halfW = (roam.fullW / 2) * perPx;
     // 原来的画面半宽约 1 米；放大到屏幕半宽的六成，鲲掠过时占大半个屏幕但不至于只剩一片皮
-    const scale = Math.max(1, halfW * 0.6);
+    const scale = roam.scale || Math.max(1, halfW * 0.6); // 录视频时可以指定
     orb.setKunRegion({ cx, cy, scale });
     camera.far = 20 * scale + 10;
   } else {
@@ -777,11 +777,13 @@ const talk = { level: 0, p1: 0, p2: 0, f1: 2.3, f2: 1.4, was: false };
 const timer = new THREE.Timer();
 let blinkAt = 2, blinkT = -1, blinkLen = 0.14, blinkAgain = false;
 let lean = 0, tilt = 0;
+// 录演示视频用：停掉实时循环，由录制程序一帧一帧地推进（每帧固定时长，所以不会掉帧）
+let recording = false, recDt = 0, recClock = 0;
 function tick() {
-  requestAnimationFrame(tick);
+  if (!recording) requestAnimationFrame(tick);
   timer.update();
-  const dt = Math.min(timer.getDelta(), 0.05);
-  const t = timer.getElapsed();
+  const dt = recording ? recDt : Math.min(timer.getDelta(), 0.05);
+  const t = recording ? recClock : timer.getElapsed();
   // 模型写的 [rain] [snow] [clear] 标签：换天气。排在动作队列最前面时在这里取走
   const head = window.voice?.actions?.[0];
   if (head in WEATHER_TAGS) { window.voice.actions.shift(); window.voice.actionsOut?.push(head); window.voice.weather = WEATHER_TAGS[head]; window.dispatchEvent(new Event("weather-changed")); }
@@ -1047,6 +1049,28 @@ window.avatar = {
   knowsForm, // 这个词有没有现成的会动的形状
   addRecipe, // 登记一个模型现场拼出来的形状
   setRoam,   // 桌面角色：窗口铺满屏幕给鲲游
+  // 录演示视频：recBegin() 停掉实时循环；recFrame(dt, outW, outH) 推进一帧、画出来，
+  // 返回缩小到 outW×outH 的画面（BGRA，base64）。缩小时把多个像素取平均，等于超采样，边缘更细
+  recBegin() { recording = true; },
+  recFrame(dt, outW, outH) {
+    recDt = dt; recClock += dt;
+    tick();
+    const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+    const px = new Uint8Array(W * H * 4);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const out = new Uint8Array(outW * outH * 4), sx = W / outW, sy = H / outH;
+    for (let y = 0; y < outH; y++) {
+      const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+      for (let x = 0; x < outW; x++) {
+        const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = ((H - 1 - yy) * W + xx) * 4; r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; }
+        const o = (y * outW + x) * 4; out[o] = b / n; out[o + 1] = g / n; out[o + 2] = r / n; out[o + 3] = 255;
+      }
+    }
+    let s = ""; for (let i = 0; i < out.length; i += 0x8000) s += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
+    return btoa(s);
+  },
   orb: () => (orb.points.visible ? { ...orb.debug(), cam: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2)] } : null),
   armPush: () => ({ ...armPush, obstacles: obstacles.length }),
   clipWeight: () => clipWeight,

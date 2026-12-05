@@ -178,6 +178,8 @@ const VERT = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     // 远近层次：远处暗，近处亮（只在鲲的时候明显）。点的大小本来就随距离变化
     vDepth = mix(1.0, mix(0.3, 1.5, smoothstep(-13.0 * uKunScale, -2.6, mv.z)), isKun * mo);
+    // 在整个桌面上游时鲲被放大了：同样多的粒子铺在更大的面积上会变暗变稀，按放大倍数补回亮度
+    vDepth *= mix(1.0, 1.8 * uKunScale, isKun * mo); // 1.8：鲲本身也比原形暗一截，一起补
     // 鲲在近处时点不能跟着无限变大，否则变成一个个大光斑：给点的大小封顶
     float size = uSize * (0.55 + 0.9 * aRand.x) * (1.0 - 0.25 * mo) * uPixelRatio / -mv.z;
     // 前后层次：离观众近的粒子更亮、更大，远的更暗、更小（鲲有自己的远近处理，不叠加）
@@ -186,7 +188,7 @@ const VERT = /* glsl */ `
     float layered = 1.0 - isKun * mo;
     vBright *= 1.0 + 0.55 * rel * layered;
     size *= 1.0 + 0.35 * rel * layered;
-    gl_PointSize = mix(size, min(size, 5.5 * uPixelRatio * sqrt(uKunScale)), isKun * mo);
+    gl_PointSize = mix(size, min(size, 5.5 * uPixelRatio * uKunScale), isKun * mo);
   }
 `;
 const FRAG = /* glsl */ `

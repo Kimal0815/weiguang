@@ -5,8 +5,3 @@ data/
 logs/
 backup/
 .cache/
-
-# not published
-CLAUDE.md
-HANDOFF.md
-reports/
