@@ -92,7 +92,17 @@ const VERT = /* glsl */ `
 
   // 形状自己的动作。kind 1：游动（w 是从头到尾 0..1，尾巴摆得更大）；kind 2：扇翅膀（w 是翅膀上离身体多远，带左右正负）
   vec3 animate(vec3 q, float w, float kind) {
-    if (kind > 0.5 && kind < 1.5) {
+    if (kind > 4.5) {
+      // 蝴蝶：两边翅膀绕身体往后合拢再张开（w 带正负，是离身体多远）；整只慢慢左右转，看得出立体
+      float flap = 0.5 + 0.5 * sin(uFormT * 5.2);
+      float ang = (0.12 + 0.8 * flap * flap) * sign(w + 1e-4) * step(0.001, abs(w));
+      float r = q.x;
+      q.x = r * cos(ang);
+      q.z += -abs(r) * sin(abs(ang));
+      q.y += sin(uFormT * 5.2 + 1.2) * 0.018 + sin(uFormT * 0.9) * 0.03;  // 扇一下身子起伏一下
+      float c = cos(uShapeSpin * 0.25), sn = sin(uShapeSpin * 0.25);
+      q = vec3(q.x * c + q.z * sn, q.y, -q.x * sn + q.z * c);
+    } else if (kind > 0.5 && kind < 1.5) {
       q.y += sin(w * 5.0 - uTime * 3.2) * 0.07 * w;
       q.x += sin(uTime * 0.7) * 0.04;
       q.y += sin(uTime * 0.9) * 0.03;
@@ -259,6 +269,69 @@ function shapeKun() {
     pos.set([x, y, z, w], i * 4);
   }
   return { pos, anim: 3 };
+}
+
+/**
+ * 蝴蝶：正面朝着观众，前翅大、后翅小，翅膀有亮的边、从翅根放射出去的翅脉、前翅尖上一排白点。
+ * 颜色是暖橙到金黄（发光显示下暗色等于看不见，所以不用黑边，靠更亮的边线勾出轮廓）。
+ * 第四个数是翅膀上离身体多远（带左右正负），着色器用它让翅膀合拢、张开。
+ */
+function shapeButterfly() {
+  const pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 3);
+  // 翅膀的轮廓：从翅根出发的极坐标，角度从水平向上量。前翅向上外伸，后翅向下外伸
+  const fore = (t) => 0.5 * Math.pow(Math.sin(Math.PI * t), 0.55) * (1 + 0.18 * Math.sin(Math.PI * t * 2.2)); // t 0..1 对应 -5°..80°
+  const hind = (t) => 0.34 * Math.pow(Math.sin(Math.PI * t), 0.7) * (1 + 0.12 * Math.cos(Math.PI * t * 3));   // t 0..1 对应 -95°..-12°
+  const amber = [1.0, 0.62, 0.16], gold = [1.0, 0.86, 0.38], deep = [0.95, 0.38, 0.1], white = [1, 0.97, 0.9], body = [0.55, 0.42, 0.32];
+  const mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  for (let i = 0; i < COUNT; i++) {
+    const k = R(), side = R() < 0.5 ? 1 : -1;
+    let x, y, z = gauss() * 0.006, w = 0, c;
+    if (k < 0.84) {
+      const isFore = R() < 0.62;
+      const t = R(), a = isFore ? (-5 + 85 * t) * Math.PI / 180 : (-95 + 83 * t) * Math.PI / 180;
+      const R0 = isFore ? fore(t) : hind(t);
+      const kind = R();
+      let f;
+      if (kind < 0.3) f = 0.97 + 0.03 * R();                       // 边线：最亮
+      else if (kind < 0.48) f = Math.pow(R(), 0.6) * 0.95;          // 翅脉：沿放射线
+      else f = Math.sqrt(R()) * 0.95;                               // 翅面
+      let aa = a;
+      if (kind >= 0.3 && kind < 0.48) aa = (isFore ? (-5 + 85 * (Math.round(t * 6) / 6)) : (-95 + 83 * (Math.round(t * 4) / 4))) * Math.PI / 180;
+      const r = R0 * f;
+      x = side * (0.03 + r * Math.cos(aa));
+      y = 0.03 + r * Math.sin(aa);
+      w = side * Math.min(1, Math.abs(x) / 0.5);
+      // 颜色：翅根深橙，往外变金黄；边线偏白；前翅尖附近一排白点
+      c = mixc(deep, gold, Math.min(1, f * 1.1));
+      if (kind < 0.3) c = mixc(gold, white, 0.55);
+      else if (kind < 0.48) c = mixc(amber, white, 0.25);
+      if (isFore && f > 0.78 && t > 0.55 && t < 0.95 && kind >= 0.48 && R() < 0.45) {
+        // 白点：在边线内侧排成一串
+        const spot = Math.round((t - 0.55) / 0.08) * 0.08 + 0.59;
+        const sa = (-5 + 85 * spot) * Math.PI / 180, sr = fore(spot) * 0.86;
+        x = side * (0.03 + sr * Math.cos(sa)) + gauss() * 0.008; y = 0.03 + sr * Math.sin(sa) + gauss() * 0.008;
+        w = side * Math.min(1, Math.abs(x) / 0.5);
+        c = white;
+      }
+      if (!isFore) c = mixc(c, deep, 0.25);
+    } else if (k < 0.93) {
+      // 身体：细长，竖着
+      const a = R() * Math.PI * 2, v = R() * 2 - 1, q = Math.sqrt(1 - v * v);
+      x = q * Math.cos(a) * 0.022; y = v * 0.2 - 0.02; z = q * Math.sin(a) * 0.022; c = body;
+    } else if (k < 0.96) {
+      // 头
+      const p = onSphere(0.035); x = p[0]; y = 0.2 + p[1]; z = p[2]; c = body;
+    } else {
+      // 触角：从头顶弯出去，末端一个小球
+      const s = R();
+      if (s > 0.85) { const p = onSphere(0.014); x = side * 0.11 + p[0]; y = 0.43 + p[1]; z = p[2]; }
+      else { x = side * (0.01 + 0.1 * s * s); y = 0.23 + 0.2 * s; z = 0; }
+      c = gold;
+    }
+    pos.set([x, y, z, w], i * 4);
+    col.set(c, i * 3);
+  }
+  return { pos, col, anim: 5 };
 }
 
 /** 鹏：展开双翼的大鸟，正面朝着观众。 */
@@ -467,7 +540,7 @@ function shapeRecipe(parts) {
 /** 这个词有没有现成的会动的形状（鲲、鹏、立体形状库）。 */
 export function knowsForm(word) {
   const w = String(word).trim().toLowerCase();
-  return /鲲|^kun(peng)?$|鹏|^peng$/.test(w) || SHAPE_WORDS.some(([re]) => re.test(w));
+  return /鲲|^kun(peng)?$|鹏|^peng$|蝴蝶|🦋|butterfly/.test(w) || SHAPE_WORDS.some(([re]) => re.test(w));
 }
 
 /**
@@ -486,6 +559,7 @@ function planForm(word) {
   // 鲲沿轨迹游一整趟：16 秒（和着色器里的 KUN_T 一致）。"鲲鹏"暂时也只出鲲
   if (/鲲|^kun(peng)?$/.test(w)) return [{ make: shapeKun, hold: 16 }];
   if (/鹏|^peng$/.test(w)) return [{ make: shapePeng, hold: 4.5 }];
+  if (/蝴蝶|🦋|butterfly/.test(w)) return [{ make: shapeButterfly, hold: 6 }];
   for (const [re, name] of SHAPE_WORDS) if (re.test(w)) return [{ make: SHAPES[name], hold: 5.5 }];
   return [{ make: () => shapeGlyph(word.trim()), hold: 4 }];
 }

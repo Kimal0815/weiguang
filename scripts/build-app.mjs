@@ -54,38 +54,43 @@ for (const dep of [...new Set(deps)]) {
 }
 
 // 4. 说明（中英），放在最外层，用户第一眼看到
-await writeFile(path.join(OUT, "README.txt"), "\ufeff" + `微光 Mote ${pkg.version}
-================
+await writeFile(path.join(OUT, "README.txt"), "﻿" + `Mote (微光) ${pkg.version}
+=====================
 
-【怎么用】
-1. 双击 Weiguang.exe。微光会出现在屏幕右下角。
-   第一次运行时 Windows 可能提示"已保护你的电脑"：点"更多信息"→"仍要运行"。
-2. 单击微光开始说话，再单击停止。右键他有菜单：设置、让他操作电脑、变成鲲、退出。
-3. 第一次用需要一个对话模型，二选一：
-   - 免费：装好 Ollama（https://ollama.com）并下载一个模型，比如 qwen3。微光会自动接上，不用填任何东西。
-   - 效果更好：在设置页的"服务和密钥"里填一个 Claude 或 DeepSeek 的密钥。
-   密钥只保存在你这台电脑上，费用由你直接付给这些服务。
-4. 想让他帮你开网页、开程序、放歌、定提醒：右键他，勾上"电脑助手"。他不能删除、移动或修改任何文件。
-
-【你的数据】
-都在 resources\\app\\data 里。删掉整个文件夹就是卸载。
-
-【协议】
-Business Source License 1.1，见 resources\\app\\LICENSE。个人和小团队可以免费商用，公开使用请注明
-"Based on Weiguang (Mote) by Kim" 并附上 https://github.com/Kimal0815/weiguang
-
-------------------------------------
-HOW TO USE (English)
+HOW TO USE
 1. Double-click Weiguang.exe. Mote appears at the bottom right of your screen.
    If Windows says "Windows protected your PC", click "More info", then "Run anyway".
-2. Click Mote to start talking, click again to stop. Right-click for the menu.
+2. Click Mote to start talking, click again to stop. Right-click it for the menu:
+   settings, computer assistant, become the Kun, quit.
 3. You need one chat model:
-   - Free: install Ollama (https://ollama.com) and pull a model such as qwen3. Mote connects to it automatically.
+   - Free: install Ollama (https://ollama.com) and pull a model such as qwen3.
+     Mote connects to it automatically; nothing to fill in.
    - Better: paste a Claude or DeepSeek key under "Services and keys" in Settings.
-4. To let it open websites and apps, play music or set reminders, right-click it and tick "Computer assistant".
-   It can never delete, move or change your files.
-Your data lives in resources\\app\\data. Delete the folder to uninstall.
-License: Business Source License 1.1 (resources\\app\\LICENSE). Credit "Based on Weiguang (Mote) by Kim".
+   Keys stay on this computer. You pay those services directly.
+4. To let it open websites and apps, play music or set reminders, right-click it
+   and tick "Computer assistant". It can never delete, move or change your files.
+
+YOUR DATA
+Everything lives in resources\\app\\data. Delete the whole folder to uninstall.
+
+LICENSE
+Business Source License 1.1 (resources\\app\\LICENSE). Free for individuals and small teams.
+Public use must credit "Based on Weiguang (Mote) by Kim" with a link to
+https://github.com/Kimal0815/weiguang
+
+------------------------------------
+中文说明
+
+1. 双击 Weiguang.exe，微光会出现在屏幕右下角。
+   Windows 提示"已保护你的电脑"时：点"更多信息"→"仍要运行"。
+2. 单击微光开始说话，再单击停止。右键他有菜单：设置、电脑助手、变成鲲、退出。
+3. 需要一个对话模型，二选一：
+   - 免费：装好 Ollama（https://ollama.com）并下载一个模型，比如 qwen3，微光会自动接上。
+   - 效果更好：在设置页的"服务和密钥"里填一个 Claude 或 DeepSeek 的密钥。
+   密钥只保存在你这台电脑上，费用由你直接付给这些服务。
+4. 想让他开网页、开程序、放歌、定提醒：右键他，勾上"电脑助手"。他不能删除、移动或修改任何文件。
+你的数据都在 resources\\app\\data 里，删掉整个文件夹就是卸载。
+协议：BSL 1.1，个人和小团队可免费商用，公开使用请注明"Based on Weiguang (Mote) by Kim"并附上仓库链接。
 `, "utf8");
 
 // 5. 自检：包里不能有密钥、记忆、日志

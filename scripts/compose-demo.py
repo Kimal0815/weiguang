@@ -13,11 +13,11 @@ W, H = Image.open(os.path.join(SRC, _first)).size
 S = W / 960  # 版面按 960 宽设计，按比例放大
 os.makedirs(os.path.join(OUT, "frames"), exist_ok=True)
 FONTS = "C:/Windows/Fonts/"
-zh_big = ImageFont.truetype(FONTS + "msyhbd.ttc", round(30 * S))
+zh_big = ImageFont.truetype(FONTS + "seguisb.ttf", round(30 * S))  # 主字幕：英文
 zh_small = ImageFont.truetype(FONTS + "msyh.ttc", round(15 * S))
-en = ImageFont.truetype(FONTS + "segoeui.ttf", round(17 * S))
+en = ImageFont.truetype(FONTS + "msyh.ttc", round(16 * S))  # 副字幕：中文（雅黑也能显示英文）
 en_label = ImageFont.truetype(FONTS + "msyhbd.ttc", round(12 * S))  # 标签里有中文，用雅黑
-title_zh = ImageFont.truetype(FONTS + "msyhbd.ttc", round(46 * S))
+title_zh = ImageFont.truetype(FONTS + "seguisb.ttf", round(50 * S))
 title_en = ImageFont.truetype(FONTS + "msyh.ttc", round(22 * S))  # 这一行中英混排
 
 # ---------- 背景：深色渐变 + 两团很淡的颜色 + 一个示意窗口 ----------
@@ -54,12 +54,12 @@ BG = background()
 # ---------- 字幕 ----------
 # (开始秒, 结束秒, 小标签, 中文, 英文)
 CAPS = [
-    (0.3, 2.9, None, "微光 Mote", "a calm cloud of light that lives on your desktop"),
-    (3.0, 7.4, "你说 · YOU SAY", "“变成火箭”", "“Turn into a rocket.”"),
-    (9.4, 13.8, "你说 · YOU SAY", "“变成一只蝴蝶”", "“A butterfly.”"),
-    (15.6, 20.0, "你说 · YOU SAY", "“变成土星”", "“Saturn.”"),
-    (22.0, 26.6, "你说 · YOU SAY", "“变成鲲”", "“Become the Kun.”"),
-    (28.0, 34.5, None, "它会游过你的整个桌面", "It swims across your whole desktop."),
+    (0.3, 2.9, None, "Mote", "微光 · 住在你桌面上的一团光"),
+    (3.0, 7.4, "YOU SAY · 你说", "“Turn into a rocket.”", "“变成火箭”"),
+    (9.4, 13.8, "YOU SAY · 你说", "“A butterfly.”", "“变成一只蝴蝶”"),
+    (15.6, 20.0, "YOU SAY · 你说", "“Saturn.”", "“变成土星”"),
+    (22.0, 26.6, "YOU SAY · 你说", "“Become the Kun.”", "“变成鲲”"),
+    (28.0, 34.5, None, "It swims across your whole desktop.", "它会游过你的整个桌面"),
 ]
 END_CARD = (39.8, 43.0)
 FADE = 0.35
@@ -88,7 +88,7 @@ def caption_layer(t):
     k = alpha_for(t, *END_CARD) if t < END_CARD[1] - 0.01 else 1.0 if t >= END_CARD[0] else 0
     if k > 0:
         d.rectangle((0, 0, W, H), fill=(6, 8, 16, int(150 * k)))
-        for text, font, col, yy in [("微光 Mote", title_zh, (240, 246, 255), 190 * S), ("用说话控制电脑 · Talk to your computer", title_en, (160, 210, 255), 262 * S), ("github.com/Kimal0815/weiguang", en, (170, 184, 205), 310 * S)]:
+        for text, font, col, yy in [("Mote", title_zh, (240, 246, 255), 184 * S), ("Talk to your computer · 用说话控制电脑", title_en, (160, 210, 255), 262 * S), ("github.com/Kimal0815/weiguang", en, (170, 184, 205), 310 * S)]:
             tw = d.textlength(text, font=font)
             d.text(((W - tw) / 2, yy), text, font=font, fill=col + (int(255 * k),))
     return layer

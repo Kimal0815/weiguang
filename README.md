@@ -1,18 +1,17 @@
-# 微光 Mote
+# Mote · 微光
 
 **Talk to your computer. A calm cloud of light on your desktop that opens apps, plays music, sets reminders and translates your game chat, just from your voice.**
-**用说话控制电脑。一团住在桌面上的光：开程序、放歌、定提醒、翻译游戏聊天，开口就行。**
+用说话控制电脑。一团住在桌面上的光：开程序、放歌、定提醒、翻译游戏聊天，开口就行。
 
 **[Download for Windows / 下载 Windows 版](https://github.com/Kimal0815/weiguang/releases/latest)**: unzip, double-click `Weiguang.exe`. No install, no command line. 解压后双击 `Weiguang.exe`，不用安装，不用命令行。
 
-<p align="center"><img src="docs/demo.webp" width="720" alt="Mote turns into a rocket, then into the Kun, a giant fish that swims across the whole desktop / 微光变成火箭，再变成鲲游过整个桌面"></p>
+<p align="center"><img src="docs/demo.webp" width="720" alt="Mote turns into a rocket, then into the Kun, a giant fish that swims across the whole desktop"></p>
 
-If you like it, a ⭐ star helps a lot. 觉得有意思的话，请点个 ⭐ Star，对一个人开发的项目帮助很大。
+If you like it, a ⭐ star helps a lot. 觉得有意思的话，请点个 Star。
 
 [English](#english) · [中文](#中文)
 
-> Status: early alpha. Built and tested by one developer; expect rough edges.
-> 状态：早期测试版，由一个人开发和测试，会有不完善的地方。
+> Status: early alpha, built and tested by one developer; expect rough edges. 早期测试版。
 
 ---
 
