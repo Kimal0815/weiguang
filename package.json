@@ -15,6 +15,7 @@
     "e2e:mock": "node --env-file=.env scripts/e2e-test.mjs --mock",
     "persona": "node --env-file=.env scripts/persona-test.mjs",
     "build:portable": "node scripts/build-portable.mjs",
+    "build:app": "node scripts/build-app.mjs",
     "test:agent": "node --env-file=.env scripts/agent-test.mjs",
     "test:keys": "node --env-file=.env scripts/keys-test.mjs"
   },

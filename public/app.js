@@ -1195,6 +1195,8 @@ $("keys-toggle").addEventListener("click", () => ($("keys-body").hidden = !$("ke
 fetch("/api/keys").then((r) => r.json()).then((status) => {
   keysWereReady = status.ready;
   renderKeys(status);
+  if (status.local) $("keys-summary").textContent = t("正在用本机的 Ollama（{0}），不需要密钥。想要更好的效果可以再填一个密钥。", status.local.model);
+  if (!status.ready) $("keys-body").hidden = false;
   if (!status.ready) {
     setState(t("先在右边的“服务和密钥”里填好密钥"), "listening");
     // 还不能对话，但先让角色出来：第一次打开的人看到的不该是一块黑屏。粒子角色还可以先打字让它变形玩

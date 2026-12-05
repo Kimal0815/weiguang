@@ -18,6 +18,7 @@ import { takeDue, listReminders, removeReminder } from "./lib/reminders.mjs";
 import { loadSavedKeys, keyStatus, keysReady, saveKey, onKeysChange } from "./lib/keys.mjs";
 import { resetClients } from "./lib/llm.mjs";
 import { getShape } from "./lib/shapes.mjs";
+import { detectLocalModel, localModelInfo } from "./lib/local-llm.mjs";
 
 // 没接住的错误：记到 logs/server-errors.log（带调用栈），服务继续运行。一次对话出错不该让整个程序停掉
 const ERR_LOG = path.join(ROOT, "logs", "server-errors.log");
@@ -40,6 +41,8 @@ const lanUrls = () => Object.values(os.networkInterfaces()).flat().filter((i) =>
 // 密钥不齐也照常启动：页面会引导用户去填
 await loadSavedKeys();
 onKeysChange(() => resetClients());
+await detectLocalModel(); // 没填对话模型时，自动接上本机开着的 Ollama
+setInterval(() => detectLocalModel().catch(() => {}), 30000); // 用户后来才装好或打开 Ollama 也能接上
 if (!keysReady()) console.log("密钥还没填齐：打开页面，在“服务和密钥”里填写。");
 await loadCharacters();
 await warmUp();
@@ -101,7 +104,8 @@ const server = http.createServer(async (req, res) => {
           return json(res, 200, await saveKey(body.id, body.value));
         } catch (e) { return json(res, 400, { error: String(e.message) }); }
       }
-      return json(res, 200, keyStatus());
+      await detectLocalModel();
+      return json(res, 200, { ...keyStatus(), local: localModelInfo() });
     }
     if (urlPath === "/api/info") return json(res, 200, { lan: LAN, urls: LAN ? lanUrls() : [] });
     if (urlPath === "/api/memory") {

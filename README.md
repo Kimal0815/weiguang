@@ -1,7 +1,9 @@
 # 微光 Mote
 
-**A calm cloud of light that lives on your desktop, talks with you, and turns into anything you name.**
-**一团住在你桌面上的光：能和你说话，你说什么它就变成什么。**
+**Talk to your computer. A calm cloud of light on your desktop that opens apps, plays music, sets reminders and translates your game chat, just from your voice.**
+**用说话控制电脑。一团住在桌面上的光：开程序、放歌、定提醒、翻译游戏聊天，开口就行。**
+
+**[Download for Windows / 下载 Windows 版](https://github.com/Kimal0815/weiguang/releases/latest)**: unzip, double-click `Weiguang.exe`. No install, no command line. 解压后双击 `Weiguang.exe`，不用安装，不用命令行。
 
 [English](#english) · [中文](#中文)
 
@@ -14,22 +16,27 @@
 
 ### What it does
 
+- **Voice control of your PC**: "open the browser", "next song", "volume down", "remind me at 3 pm", "find my resume". Turn it on with a right-click. It can never delete, move, rename or change files.
+- **Game chat translation**: it watches a corner of the screen and reads new foreign-language lines aloud in your language.
+- **Free to start**: works with [Ollama](https://ollama.com) on your own computer with no key at all; or add a Claude or DeepSeek key for better answers.
 - **Voice conversation** with interruption: speak over it and it stops to listen. Remembers what you talked about last time.
 - **Mote**, the default character: tens of thousands of particles that gather and scatter as it listens, thinks and speaks. Say "turn into a dragon" or "a guitar" and the particles build a 3D version of it. Ask for the Kun and a giant fish swims across your whole desktop.
 - **Desktop character**: a transparent, draggable window that floats above other windows. Clicks pass through everywhere except the character.
 - **Bring your own character**: import any VRM model with expressions and hair/cloth physics, write its personality, and share it as a single `.holochar` file.
-- **Computer assistant** (off by default): open websites, apps and folders, search, control music and volume, timers and reminders. It cannot delete, move, rename or change files.
-- **Screen translation** (off by default): read a corner of the screen, such as a game chat box, and translate new foreign-language lines aloud.
-- **Bring your own keys**: choose Claude, DeepSeek, or a local model (Ollama, LM Studio). No subscription; you pay the services directly, and keys stay on your computer.
+- **No subscription**: you pay the services you choose directly, and keys stay on your computer.
 - Chinese and English interface and conversation.
 
-### Requirements
+### Quick start
 
-- Windows 10 or 11 (the assistant and screen features are Windows-only; the conversation also runs elsewhere).
-- [Node.js](https://nodejs.org/) 22 or later.
-- At least one chat model: an Anthropic or DeepSeek API key, or a local OpenAI-compatible model. Optional: Deepgram (speech recognition) and Cartesia (voice) keys for the best quality; without them the browser's built-in recognition and system voices are used.
+1. [Download](https://github.com/Kimal0815/weiguang/releases/latest) `Weiguang-win-x64.zip`, unzip, double-click `Weiguang.exe`.
+2. Give it a brain: install [Ollama](https://ollama.com) and pull a model (`ollama pull qwen3`), and Mote connects by itself. Or paste a Claude or DeepSeek key in Settings.
+3. Click Mote and talk. Right-click it and tick "Computer assistant" to let it operate your PC.
 
-### Run it
+Optional: Deepgram (speech recognition) and Cartesia (voice) keys give the best voice quality; without them Windows' built-in recognition and voices are used.
+
+### Run from source
+
+Requires Windows 10/11 (assistant and screen features are Windows-only) and [Node.js](https://nodejs.org/) 22+.
 
 ```bash
 npm install
@@ -60,22 +67,27 @@ This is not an OSI-approved open-source license. Third-party components keep the
 
 ### 能做什么
 
+- **用说话控制电脑**："打开浏览器""下一首""音量小一点""下午三点提醒我""帮我找一下简历"。右键他就能打开这个功能。他永远不能删除、移动、改名或修改文件。
+- **游戏聊天翻译**：盯着屏幕的一角，有新的外语就用你的语言念出来。
+- **免费就能用**：装好本机的 [Ollama](https://ollama.com)，不用填任何密钥；想要更好的回答，再填一个 Claude 或 DeepSeek 的密钥。
 - **语音对话**，可以随时插话打断；记得你们上次聊到哪。
 - **默认角色微光**：几万个粒子，听、想、说时聚散变化。说"变成一条龙""变成吉他"，粒子会拼出它的立体样子；说"变成鲲"，一条巨鱼会游过你的整个桌面。
 - **桌面角色**：透明、可拖动、浮在其他窗口上面；角色以外的地方点击会穿过去。
 - **导入自己的角色**：任何 VRM 模型都能导入，带表情和头发衣服的物理；可以写人设，打包成一个 `.holochar` 文件分享。
-- **电脑助手**（默认关闭）：打开网页、应用和文件夹，搜索，控制音乐和音量，定时和提醒。不能删除、移动、改名或修改任何文件。
-- **读屏翻译**（默认关闭）：盯着屏幕的一角（比如游戏聊天栏），有新的外语就翻译并念出来。
-- **自己选模型、自己填密钥**：Claude、DeepSeek，或本地模型（Ollama、LM Studio）。不订阅，费用直接付给各家服务，密钥只存在你的电脑上。
+- **不订阅**：费用直接付给你选的服务，密钥只存在你的电脑上。
 - 中英文界面和对话。
 
-### 需要什么
+### 快速开始
 
-- Windows 10 或 11（电脑助手和读屏只支持 Windows；对话在其他系统上也能跑）。
-- [Node.js](https://nodejs.org/) 22 或更新。
-- 至少一个对话模型：Anthropic 或 DeepSeek 的密钥，或本地的 OpenAI 兼容模型。可选：Deepgram（语音识别）和 Cartesia（声音）的密钥，音质最好；不填时用浏览器自带的识别和系统声音。
+1. [下载](https://github.com/Kimal0815/weiguang/releases/latest) `Weiguang-win-x64.zip`，解压，双击 `Weiguang.exe`。
+2. 给他一个大脑：装好 [Ollama](https://ollama.com) 并下载一个模型（`ollama pull qwen3`），微光会自己接上；或者在设置里填一个 Claude 或 DeepSeek 的密钥。
+3. 单击微光开始说话。右键他，勾上"电脑助手"，就能让他操作电脑。
 
-### 运行
+可选：填 Deepgram（语音识别）和 Cartesia（声音）的密钥，声音效果最好；不填时用 Windows 自带的识别和声音。
+
+### 从源代码运行
+
+需要 Windows 10/11（电脑助手和读屏只支持 Windows）和 [Node.js](https://nodejs.org/) 22 或更新。
 
 ```bash
 npm install

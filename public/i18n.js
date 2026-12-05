@@ -36,6 +36,7 @@
     "不认识的音量指令": "Unknown volume command",
     "定时的时间要在十二小时以内": "Timers must be under twelve hours",
     "停止收听": "Stop listening",
+    "正在用本机的 Ollama（{0}），不需要密钥。想要更好的效果可以再填一个密钥。": "Using Ollama on this computer ({0}); no key needed. Add a key for better results.",
     "已停止收听": "Stopped listening",
     "角色显示": "Character display",
     "界面语言": "Interface",

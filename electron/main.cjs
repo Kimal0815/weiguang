@@ -37,7 +37,8 @@ const serverUp = () => new Promise((resolve) => {
 function startServer() {
   fs.mkdirSync(path.join(ROOT, "logs"), { recursive: true });
   const out = fs.openSync(path.join(ROOT, "logs", "server.log"), "a");
-  server = spawn("node", ["--env-file-if-exists=.env", "server.mjs"], { cwd: ROOT, stdio: ["ignore", out, out], windowsHide: true });
+  // 用桌面程序自己带的 Node 来跑服务，所以别人的电脑上不用另外装 Node
+  server = spawn(process.execPath, ["--env-file-if-exists=.env", "server.mjs"], { cwd: ROOT, stdio: ["ignore", out, out], windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } });
   server.on("exit", (code) => {
     server = null;
     try { fs.closeSync(out); } catch {}
@@ -216,6 +217,8 @@ else {
     session.defaultSession.setPermissionCheckHandler((_wc, permission, origin) => permission === "media" && ours(origin));
     if (!(await ensureServer())) { console.error("服务没有启动成功 / the local server did not start"); quitting = true; return app.quit(); }
     createPet();
+    // 还没有任何能对话的模型（没填密钥、也没开 Ollama）：直接打开设置页，告诉用户下一步
+    http.get(`${ORIGIN}/api/keys`, (res) => { let b = ""; res.on("data", (c) => (b += c)); res.on("end", () => { try { if (!JSON.parse(b).ready) openSettings(); } catch {} }); }).on("error", () => {});
     tray = new Tray(trayIcon());
     tray.setToolTip(L("微光", "Weiguang"));
     tray.on("click", () => (win?.isVisible() ? win.hide() : win?.showInactive()));
